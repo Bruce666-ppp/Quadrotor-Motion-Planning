@@ -88,7 +88,7 @@
       '<i>' +
       icon(on ? 'pause' : 'play') +
       '</i>' +
-      (on ? t('Pause simulation', '暂停仿真') : t('Play simulation', '播放仿真'));
+      (on ? t('Pause flight replay', '暂停回放') : t('Play flight replay', '回放飞行记录'));
     const full = document.fullscreenElement === box || box.classList.contains('expanded');
     setIcon(
       $('expand'),

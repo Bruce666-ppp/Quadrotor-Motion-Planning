@@ -79,6 +79,17 @@
     $('menu').setAttribute('aria-expanded', open);
     $('menu').firstElementChild.innerHTML = icon(open ? 'close' : 'menu');
   }
+  // Link widths depend on the active language and loaded fonts.
+  const bar = $('nav').parentElement;
+  function fitNavigation() {
+    bar.classList.remove('compact');
+    const compact = matchMedia('(max-width: 48rem)').matches || bar.scrollWidth > bar.clientWidth;
+    bar.classList.toggle('compact', compact);
+    if (!compact && $('nav').classList.contains('open')) menu(false);
+  }
+  new ResizeObserver(fitNavigation).observe(bar);
+  document.fonts.ready.then(fitNavigation);
+  window.addEventListener('translate', fitNavigation);
   $('menu').onclick = () => menu(!$('nav').classList.contains('open'));
   document.addEventListener('click', (e) => {
     if (!e.composedPath().includes($('menu')) && $('nav').classList.contains('open')) menu(false);

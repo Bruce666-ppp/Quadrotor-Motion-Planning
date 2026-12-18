@@ -9,7 +9,8 @@
     const m = markers[i];
     m.hidden =
       !s.labels || !show || x < 10 || x > screen.clientWidth - 10 || y < 21 || y > screen.clientHeight - 31;
-    m.style.left = x + 'px';
+    // Keep the wider start/return label inside the viewport at narrow widths.
+    m.style.left = i === 5 ? `clamp(5.5em, ${x}px, 100% - 5.5em)` : x + 'px';
     m.style.top = y + 'px';
   }
   // An equal-scale orthographic XY projection shares the same playhead.

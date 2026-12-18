@@ -81,8 +81,8 @@
         '圆环 2 和 3 的 y 坐标相同，直接连线会沿门面掠过。我为每道门生成六种穿越方向，并用动态规划选出衔接一致的组合。',
       ),
       t(
-        'Each candidate extends 0.20 m to either side of the plane. Octile distances bound link costs from below. Eight-neighbour A* checks only links on the leading route and caches the costs. The search stops once every link on the best route has been checked.',
-        '每条候选线段沿门面法向向两侧各延伸 0.20 m。用八方向距离估算代价下界，八邻域 A* 仅检查当前最优路线中的连接段并缓存代价，直到整条最优路线均已核验。',
+        'Each candidate extends 0.20 m to either side of the plane. Octile distances bound link costs from below. Eight-neighbour A* checks only links on the leading route and caches the costs. The search stops once every link on the lowest-cost grid candidate has been checked.',
+        '每条候选线段沿门面法向向两侧各延伸 0.20 m。用八方向距离估算代价下界，八邻域 A* 仅检查当前代价最低的候选栅格路线中的连接段并缓存代价，直到该路线的全部连接段均已核验。',
       ),
     ],
     [
@@ -193,7 +193,7 @@
     const titles = [
       t('Course map and planning buffer', '赛道与规划缓冲区'),
       t('The 13.5347 m grid route', '13.5347 m 栅格路线'),
-      t('Plan and flight in top view', '俯视图中的规划与飞行'),
+      t('Planned vs. Simulated Trajectories', '规划轨迹与仿真轨迹对比'),
       t('Nominal speed through the bends', '弯道标称速度'),
       t('The final descent', '末段下降'),
       t('Minimum clearance bounds', '最小间隙下界'),
