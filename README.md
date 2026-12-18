@@ -1,93 +1,124 @@
 # Quadrotor Motion Planning
 
-Boyang Wan · The University of Hong Kong · IDAT7213, UAV Design, Navigation and Control
+**Boyang Wan** · Individual project · The University of Hong Kong
 
-This bilingual engineering portfolio replays a recorded Simulink lap. It includes a rotatable course, a comparison of the grid path, nominal plan and simulated flight, a controller tuning study, and a synchronised analysis of two terminal approaches.
+IDAT7213 · UAV Design, Navigation and Control
 
-## Local preview
+**[Open the interactive 3D flight replay ↗](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/)** &nbsp;·&nbsp; [Compare the two returns](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/#failure) &nbsp;·&nbsp; [English brief](site/brief-en.pdf) &nbsp;·&nbsp; [中文简报](site/brief-zh.pdf)
 
-Open [site/index.html](site/index.html) directly, or serve the site under its GitHub Pages path. There is no application build or package installation. Node.js 22 or newer is recommended for the preview server and automated checks.
+[![The interactive flight replay showing the five checkpoints, simulated trajectory, obstacles and return region](docs/flight-replay.png)](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/)
+
+## Project overview
+
+I developed a motion planning and control pipeline for a simulated quadrotor that had to cross five gates in order, return to the start and stay there. The challenge was braking. A fast approach could take the vehicle straight through the return region and out the other side.
+
+**Trial 3 returned in 6.90 s** and stayed inside for all 2,311 remaining samples, counting the entry itself. The bilingual site replays recorded Simulink positions. Drag to orbit the course, select a numbered gate to jump to its crossing, or use **Layers** to compare the plan with the simulated flight.
+
+## Key experimental results
+
+Only two of the 23 trials in the final sweep met the selection criteria. The [synchronised comparison](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/#failure) shows how first entry and sustained return differ.
+
+| Final trial | First entry | What happened next |
+| --- | ---: | --- |
+| 4 | 6.48 s | Crossed the negative x boundary at 6.54 s and failed the hold condition |
+| **3** | **6.90 s** | **Stayed inside through 30 s and had the larger clearance bound of the two accepted runs** |
+| 1 | 6.94 s | Stayed inside through 30 s |
+
+After the last gate, a sample counts as inside when `abs(x) < 0.10 m`, `abs(y) < 0.10 m` and `0 < z < 0.10 m`. Trial 3 reached (0.09986, 0.05804, 0.06218) m at 6.90 s. The return time uses the first qualifying sample. Gate times use linear interpolation across the gate planes.
+
+| Measurement for Trial 3 | Result |
+| --- | --- |
+| Ordered crossings | Ring 1 at 1.106 s, Gate 1 at 1.638 s, Ring 2 at 2.840 s, Ring 3 at 4.117 s, Gate 2 at 5.099 s |
+| Minimum clearance bounds | 38.16 mm at Ring 3 and 78.44 mm at Panel 5 |
+| Peak position error over the last 5 s | 0.332 mm |
+| Peak adjacent-sample speed over the last 5 s | 0.314 mm/s |
+| Recorded positions | 3,001 samples at 100 Hz over 30 s |
+
+## My contributions
+
+- **Algorithm development** — I implemented gate direction selection, grid search, constrained spline fitting and time parameterisation of the 3D reference.
+- **Control and optimisation** — I tested 32 horizontal and 20 vertical gain pairs, estimated the response to command pulses and refined the final turn, descent and braking commands.
+- **Experimental validation** — I wrote independent checks for ordered crossings, frame and panel clearance, continuous occupancy of the return region and end-of-run settling.
+- **Interactive visualisation** — I built the 3D replay and experiment charts, then aligned Trials 3 and 4 on a common timeline so their terminal approaches can be inspected frame by frame.
+
+The course supplied the Simulink dynamics model and protected subsystem. Both remained unchanged. This repository contains the portfolio, processed visualisation data, original public summaries and tests. The coursework submission, protected models, MATLAB solution, learned commands and raw CSV files are excluded.
+
+## Technical methodology
+
+1. **Represent the course.** I discretised the horizontal plane on a 0.05 m grid, expanded obstacles by 0.20 m for planning and blocked the gate lines between crossings.
+2. **Choose crossing directions.** Dynamic programming compared six candidates per gate. Octile distances provided lower bounds on link costs. Eight-neighbour A* evaluated links on the leading candidate and cached the results.
+3. **Smooth and time the trajectory.** A constrained cubic B-spline preserved gate centres and crossing tangents. Horizontal path length fell from 13.5347 m to 13.1700 m. I used curvature to cap speed, then applied forward and backward passes to limit acceleration and braking. Quintic ramps handled take-off and descent.
+4. **Refine tracking.** The gain-tuned run entered at 12.33 s but left at 12.51 s. I held the gains fixed and applied weighted least-squares command updates using the measured simulation response, penalising changes in acceleration and jerk.
+5. **Evaluate each run.** I interpolated plane crossings, bounded distances along the 3D segments and checked every sample after return. The [experiment charts](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/#experiments) show the intermediate runs and all 23 final trials.
+
+## Simulation limitations
+
+These results come from one simulated course. The search compares discretised candidates and the 6.90 s result is the fastest accepted run in this sweep. The study does not establish global time optimality or physical flight performance.
+
+Clearance assumes a point mass, thin frames and panels, and straight motion between samples. The lower bounds are rounded down to 0.01 mm and exclude the airframe and rotor envelope. The nominal 0.20 m planning buffer and 2 m/s speed cap do not guarantee tracking clearance. No physical UAV was flown.
+
+The browser replays stored positions and cannot run a live Simulink experiment. Attitude was not recorded. Vehicle orientation, rotor motion and scale are illustrative.
+
+## Technical stack
+
+| Area | Tools |
+| --- | --- |
+| Planning, control and recorded experiments | MATLAB R2024b, Simulink, fixed-step ode4 at 0.01 s |
+| Replay | Three.js r180, WebGL 2, Canvas 2D fallback |
+| Interface and charts | HTML, CSS, JavaScript, SVG, English and Simplified Chinese |
+| Verification and hosting | Node.js test runner, Playwright, GitHub Actions, GitHub Pages |
+
+## Local development
+
+The portfolio is a static site with local fonts, scripts and data. For a quick preview, open `site/index.html` after downloading the repository. To reproduce the Pages subpath, use Node.js 22 or newer and run the following commands.
 
 ```sh
+git clone https://github.com/Bruce666-ppp/Quadrotor-Motion-Planning.git
+cd Quadrotor-Motion-Planning
 node tools/serve.mjs
 ```
 
-Open [the local preview](http://127.0.0.1:4173/Quadrotor-Motion-Planning/). Use Ctrl+C to stop the server. Set the PORT environment variable to choose another port.
+Open [the local preview](http://127.0.0.1:4173/Quadrotor-Motion-Planning/). Set `PORT` to change the port. Press Ctrl+C to stop the server. The preview requires no build, package installation or MATLAB licence.
 
-## Explore the evidence
+### Verification
 
-- **Replay** starts paused. Play the 7.5 s lap or choose the full 30 s log. Select a checkpoint number or a jump in Replay guide. Drag to orbit, scroll or pinch to zoom, and use Layers to compare the nominal plan with the flight. Top view preserves the course axes. Follow camera centres the vehicle.
-- **Keyboard** controls include Tab to move between controls, Space to play or pause while the view has focus, arrows to orbit, +/− to zoom and Home to reset. Each timeline supports arrow keys. Charts show values on hover, tap and keyboard navigation. Escape dismisses the active chart tooltip or menu.
-- **Methodology** has six expandable steps. The first three show switchable planning layers. Later steps display horizontal speed, the final descent and the bounds for ten course objects.
-- **Experiments** compares one intermediate stage with the selected run. The final sweep chart shows the first entry of all 23 trials. A separate comparison replays Trial 4 and Trial 3 at 0.25× from 6.30 s to 8.20 s.
-- **Language** defaults to English. The language control stores the preference in local storage when the browser permits it. The technical brief follows the language selection. The [English brief](site/brief-en.pdf) and [Chinese brief](site/brief-zh.pdf) are newly written summaries.
-- **Rendering** uses WebGL 2 when available and falls back to a scaled 2D top view. Rendering is event-driven when paused. Leaving the viewport pauses playback. The page observes the reduced-motion preference and has no autoplay or analytics.
-
-## What the results mean
-
-The selected flight is Trial 3 from the final sweep. Checkpoint times use interpolated plane crossings. The return time uses the first logged sample after Gate 2 satisfying all three strict inequalities.
-
-| Event | Time (s) |
-| --- | ---: |
-| Ring 1 | 1.106 |
-| Gate 1 | 1.638 |
-| Ring 2 | 2.840 |
-| Ring 3 | 4.117 |
-| Gate 2 | 5.099 |
-| First recorded return, held through 30 s | 6.900 |
-
-The box is defined by `abs(x) < 0.10 m`, `abs(y) < 0.10 m` and `0 < z < 0.10 m`. The first inside point was (0.09986, 0.05804, 0.06218) m. All 2,311 samples from entry through 30 s were inside. The final five seconds had a maximum position norm of 0.332 mm and a peak adjacent-sample speed of 0.314 mm/s.
-
-The gain-tuned run first entered at 12.33 s and left at 12.51 s. Trial 4 entered at 6.48 s and left at 6.54 s. Only Trials 1 and 3 passed the final selection checks. Trial 3 was the faster of those two.
-
-The frame and panel clearance lower bounds are 38.16 mm at Ring 3 and 78.44 mm at Panel 5, conservatively truncated to hundredths of a millimetre. The test uses a point mass, thin geometry and piecewise-linear motion between samples. The 0.20 m planning buffer and the 2 m/s horizontal speed limit belong to the nominal plan. The course supplied the Simulink dynamics and protected subsystem. There were no physical UAV experiments.
-
-## Files and data conventions
-
-| File | Role |
-| --- | --- |
-| `site/index.html`, `site/style.css`, `site/quad.svg` | Bilingual layout, navigation, design tokens and mark |
-| `site/js/ui.js` | Language selection, accessible labels and icons |
-| `site/js/replay.js`, `site/js/scene.js` | Playback clock, position interpolation, camera, course, drone and 2D fallback |
-| `site/js/charts.js`, `site/js/study.js` | Responsive SVG plots, experiment comparisons and explanatory content |
-| `site/data/lap.js` | Selected positions, crossing coordinates and times, course geometry, distance bounds and a sampled nominal reference |
-| `site/data/study.js` | Grid points, comparison traces, the Trial 4 terminal interval and summary values from the 23 trials |
-| `site/vendor/` | Local rendering library, two fonts and their licences |
-| `tools/`, `tests/` | Local preview server and verification tools |
-
-The coordinates are right-handed metres throughout, with z up. The 3D scene uses the same numerical axes as the logs. A gate is a 0.5 m radius circle or a 1 m square in an x–z plane. Panels 1–4 are parallel to x–z. Panel 5 is parallel to y–z. The green box is the actual return volume. Frame thickness, vehicle size and rotor motion are visual aids. Orientation was not logged.
-
-The selected series retains all 3,001 position triples at original precision. Time is the zero-based sample index divided by 100. The player uses linear interpolation and estimates 3D speed across a ±0.01 s window, shortened at the endpoints. The separate settling statistic uses consecutive samples. The nominal reference keeps every fourth knot sample, including gate centres and endpoints, rounded to seven decimal places. Intermediate charts keep every fifth 100 Hz sample plus the 12–13 s window, recorded entries, first exits and altitude minima. Their positions are rounded to seven decimal places. The Trial 4 comparison retains the complete 100 Hz terminal interval. Speed in the nominal chart is a finite-difference estimate.
-
-The site contains no learned commands, MATLAB solution, protected model, assignment brief, original report or unprocessed CSV downloads. All playback occurs in the browser. The page cannot run a new Simulink experiment.
-
-## Verification
-
-Run the dependency-free checks from the repository root.
+Run the evidence and site checks from the repository root. They cover the crossing times, return and settling criteria, clearance bounds, public asset list, links and Pages subpath.
 
 ```sh
 node --test tests/site.test.mjs
 ```
 
-The tests cover the replay annotations, return and settling criteria, failure case, bounds, public asset list, local links, and Pages subpath. The optional browser suite uses Playwright. If Playwright and its Chromium browser are installed, run the following command.
+For optional browser tests, install Playwright and Chromium locally.
 
 ```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
 node tests/browser.cjs
 ```
 
-For a fresh test environment, install Playwright locally with `npm install --no-save --package-lock=false playwright` and install its browser with `npx playwright install chromium`. Alternatively, set CHROME_BIN to an existing Chromium-based browser executable. The test saves screenshots and a QA report in the ignored test-results folder. Set SHOT_DIR to write them elsewhere.
+Set `CHROME_BIN` to use an existing Chromium executable. The suite saves screenshots and a report under `test-results/` unless `SHOT_DIR` is set.
 
-## GitHub Pages
+<details>
+<summary>Repository layout and data conventions</summary>
 
-The public repository link points to [Bruce666-ppp/Quadrotor-Motion-Planning](https://github.com/Bruce666-ppp/Quadrotor-Motion-Planning). The [deployment workflow](.github/workflows/pages.yml) runs manually on main. A push alone does not start this workflow.
+| Path | Contents |
+| --- | --- |
+| `site/index.html`, `site/style.css`, `site/js/ui.js` | Page layout, translation, navigation and accessible controls |
+| `site/js/replay.js`, `site/js/scene.js` | Timeline, interpolation, camera, course, vehicle and 2D fallback |
+| `site/js/charts.js`, `site/js/study.js` | Interactive plots, method steps and comparisons |
+| `site/data/lap.js` | Selected positions, crossings, course geometry, clearance bounds and sampled plan |
+| `site/data/study.js` | Grid path, intermediate traces, Trial 4 terminal interval and final sweep summaries |
+| `site/vendor/` | Rendering library, fonts and licence texts |
+| `tools/`, `tests/` | Preview server and verification suites |
 
-1. Review the tracked files, including both PDF summaries. Keep private project material outside the repository.
-2. When approved for publication, put the reviewed repository on the main branch. In Settings → Pages choose GitHub Actions as the source.
-3. Under Actions, select **Deploy portfolio to Pages** and run the workflow on main. The checks run before the workflow uploads only the site directory.
-4. Verify the URL from the deployment job, both languages, the full replay and the PDF downloads on the deployed host.
+Coordinates are right-handed metres with z up. The full selected series retains the original precision of each position. The sample index divided by 100 gives time in seconds. The replay linearly interpolates positions and estimates speed over a ±0.01 s window, shortened at the endpoints. The settling check uses consecutive samples.
 
-See [GitHub’s Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) for the hosting settings.
+The nominal reference keeps every fourth knot sample plus gate centres and endpoints. Intermediate plots keep every fifth sample plus the 12–13 s window, entries, first exits and altitude minima. These two sets are rounded to seven decimal places. The synchronised comparison retains the full 100 Hz interval from 6.30 s to 8.20 s.
 
-## Third-party assets
+</details>
 
-Three.js r180 is bundled locally under the MIT licence. Space Grotesk and JetBrains Mono use the SIL Open Font License 1.1. All licence texts are in the vendor directory. The design follows the author’s [QingToDo](https://bruce666-ppp.github.io/QingToDo/) and [KneeUp](https://bruce666-ppp.github.io/KneeUp/) project pages.
+### Deployment and licences
+
+The [Pages workflow](.github/workflows/pages.yml) runs manually on `main`. It tests the evidence and uploads only `site/`. The screenshot in `docs/` is for this README.
+
+Three.js is distributed under the MIT licence. Space Grotesk and JetBrains Mono use the SIL Open Font License 1.1. The [vendor directory](site/vendor/) contains the licence texts.
