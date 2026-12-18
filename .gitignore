@@ -1,0 +1,27 @@
+# Never stage coursework or private source materials
+*.zip
+*.rar
+*.7z
+*.mat
+*.m
+*.slx*
+*.mdl
+*.csv
+*.mlx
+*.pdf
+!site/brief-en.pdf
+!site/brief-zh.pdf
+*Report*
+**/Evidence/
+**/Project/
+**/private/
+*.log
+*.key
+*.pem
+.env*
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+playwright-report/
+test-results/

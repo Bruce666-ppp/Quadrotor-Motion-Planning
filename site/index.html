@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c1016" />
+    <title>Quadrotor Motion Planning · Boyang Wan</title>
+    <meta
+      name="description"
+      content="Boyang Wan’s individual UAV motion planning project at The University of Hong Kong. Explore the five-checkpoint Simulink replay, planning algorithms and evidence for a 6.90 s sustained return."
+    />
+    <link rel="icon" href="quad.svg" />
+
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="js/ui.js"></script>
+    <script defer src="data/lap.js"></script>
+    <script defer src="js/replay.js"></script>
+    <script defer src="js/scene.js"></script>
+    <script defer src="js/charts.js"></script>
+    <script defer src="js/study.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#overview" data-zh="跳至主要内容">Skip to content</a>
+    <header class="header">
+      <div class="shell nav">
+        <a class="brand" href="#overview"
+          ><img src="quad.svg" alt="" width="33" height="33" />Quadrotor<span>.</span></a
+        >
+        <nav id="nav" aria-label="Main" data-label="主导航">
+          <a href="#overview" data-zh="概览">Overview</a>
+          <a href="#simulation" data-zh="仿真回放">Simulation</a>
+          <a href="#methodology" data-zh="技术方法">Methodology</a>
+          <a href="#experiments" data-zh="实验结果">Experiments</a>
+          <a
+            href="https://github.com/Bruce666-ppp/Quadrotor-Motion-Planning"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub <i data-icon="external"></i
+          ></a>
+          <a class="mobile-back" href="https://bruce666-ppp.github.io/Wan/"
+            ><i data-icon="left"></i><span data-zh="返回作品集">Back to Portfolio</span></a
+          >
+        </nav>
+        <div class="tools">
+          <button id="language"><i data-icon="language"></i><span lang="zh-CN">中文</span></button>
+          <a class="portfolio" href="https://bruce666-ppp.github.io/Wan/"
+            ><i data-icon="left"></i><span data-zh="返回作品集">Back to Portfolio</span></a
+          >
+          <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-label="菜单">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="shell" id="overview" tabindex="-1">
+      <div class="hero">
+        <div class="copy">
+          <p class="label platform">
+            <i data-icon="route"></i
+            ><span data-zh="无人机运动规划 · MATLAB 与 SIMULINK"
+              >UAV motion planning · MATLAB &amp; Simulink</span
+            >
+          </p>
+          <h1>
+            <span data-zh="穿越五道门。">Five gates.</span
+            ><span class="accent" data-zh="6.90 秒稳定返航。">Back in 6.90 seconds.</span>
+          </h1>
+          <p
+            class="intro"
+            data-zh="我用 A* 搜索、轨迹平滑与速度规划设计航线，再整定控制器并优化制动指令，让仿真中的四旋翼依次穿过五道门，稳定返回起点区域。"
+          >
+            I used A* search, trajectory smoothing and speed planning to guide a simulated quadrotor through
+            five gates. I tuned its controller and braking commands for a stable return.
+          </p>
+          <div class="actions">
+            <button class="button primary" id="play-hero">
+              <i data-icon="play"></i><span data-zh="播放仿真">Play simulation</span>
+            </button>
+            <a class="button secondary" href="#methodology"
+              ><span data-zh="探索技术方法">Explore methodology</span><i data-icon="right"></i
+            ></a>
+          </div>
+          <p class="fine">
+            <span data-zh="个人项目">Individual Project</span><b>·</b
+            ><span data-zh="香港大学">University of Hong Kong</span><b>·</b><span>MATLAB · Simulink</span>
+          </p>
+          <a class="selection" href="#failure"
+            ><i data-icon="check"></i
+            ><span data-zh="选定仿真结果 · 第 3 次试验">Selected simulation run · Trial 3</span
+            ><i data-icon="right"></i
+          ></a>
+        </div>
+
+        <section id="simulation" aria-labelledby="replay-heading" tabindex="-1">
+          <div class="stage">
+            <div
+              class="screen"
+              id="screen"
+              tabindex="0"
+              role="group"
+              aria-label="Flight replay. Drag to orbit, scroll to zoom. Arrow keys orbit, plus and minus zoom, Home resets, Space plays or pauses."
+              data-label="飞行回放。拖动或按方向键旋转，滚轮或加减号缩放，Home 复位，空格播放或暂停。"
+            ></div>
+            <div class="markers" id="markers"></div>
+            <div class="viewbar">
+              <h2 id="replay-heading">
+                <i data-icon="cube"></i
+                ><span data-zh="Simulink 仿真飞行记录回放">Recorded Simulink flight replay</span>
+              </h2>
+              <div class="viewtools">
+                <button id="top" class="ib" aria-label="Top view" data-label="俯视图" aria-pressed="false">
+                  <i data-icon="top"></i>
+                </button>
+                <button id="reset" class="ib" aria-label="Reset perspective" data-label="重置透视视角">
+                  <i data-icon="reset"></i>
+                </button>
+                <button
+                  id="layers"
+                  class="ib"
+                  aria-label="View and layers"
+                  data-label="视角与图层"
+                  aria-expanded="false"
+                  aria-controls="settings"
+                >
+                  <i data-icon="layers"></i>
+                </button>
+              </div>
+            </div>
+            <div id="settings" class="popover" hidden>
+              <label
+                ><input type="checkbox" id="route" checked /><span data-zh="完整飞行轨迹"
+                  >Full trajectory</span
+                ></label
+              >
+              <label
+                ><input type="checkbox" id="reference" /><span data-zh="标称参考轨迹"
+                  >Nominal reference</span
+                ></label
+              >
+              <label
+                ><input type="checkbox" id="walls" checked /><span data-zh="障碍板">Obstacles</span></label
+              >
+              <label
+                ><input type="checkbox" id="grid" checked /><span data-zh="地面网格"
+                  >Ground grid</span
+                ></label
+              >
+              <label
+                ><input type="checkbox" id="labels" checked /><span data-zh="标记点">Labels</span></label
+              >
+              <label
+                ><input type="checkbox" id="follow" /><span data-zh="跟随视角">Follow camera</span></label
+              >
+            </div>
+            <div class="status" id="status" role="status" data-zh="正在载入飞行记录…">
+              Loading flight log…
+            </div>
+            <div class="hud">
+              <span><small data-zh="检查点">Checkpoints</small><strong id="count">0 / 5</strong></span>
+              <span><small data-zh="高度">Altitude</small><strong id="height">0.00 m</strong></span>
+              <span><small data-zh="速度">Speed</small><strong id="speed">0.00 m/s</strong></span>
+              <span
+                ><small data-zh="返航区">Return region</small
+                ><strong id="inside" data-zh="未进入">Outside</strong></span
+              >
+            </div>
+          </div>
+          <div class="controls">
+            <button id="play" class="ib" aria-label="Play" data-label="播放">
+              <i data-icon="play"></i>
+            </button>
+            <button id="restart" class="ib" aria-label="Restart" data-label="从头播放">
+              <i data-icon="restart"></i>
+            </button>
+            <div class="scrubber">
+              <div id="ticks"></div>
+              <input
+                id="time"
+                type="range"
+                min="0"
+                max="7.5"
+                step=".001"
+                value="0"
+                aria-label="Replay timeline in seconds"
+                data-label="回放时间轴，单位秒"
+              />
+            </div>
+            <output for="time" id="clock" aria-live="off">0.000 s</output>
+            <select id="duration" aria-label="Playback duration" data-label="回放时长">
+              <option value="7.5" data-zh="短片 7.5 s">Lap 7.5 s</option>
+              <option value="30" data-zh="全部 30 s">Full 30 s</option>
+            </select>
+            <select id="rate" aria-label="Playback speed" data-label="回放速度">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option selected value="1">1×</option>
+              <option value="2">2×</option>
+            </select>
+            <button id="expand" class="ib" aria-label="Fullscreen" data-label="全屏">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+          <div class="replay-sub">
+            <span id="next" aria-live="polite"></span
+            ><button id="about" aria-controls="replay-help" aria-expanded="false">
+              <i data-icon="info"></i><span data-zh="回放说明">Replay guide</span>
+            </button>
+          </div>
+          <div id="replay-help" hidden>
+            <p
+              data-zh="拖动旋转，滚轮或双指缩放。选中画面后可用方向键旋转，加减号缩放，Home 复位，空格播放或暂停。点击编号可跳至对应的穿越时刻。"
+            >
+              Drag to orbit and scroll or pinch to zoom. With the view focused, use arrow keys to orbit, +/−
+              to zoom, Home to reset and Space to play or pause. Select a number to jump to its crossing.
+            </p>
+            <p
+              data-zh="此处回放已记录的 Simulink 仿真结果。蓝线为模拟飞行轨迹，白色虚线为可选的初始参考轨迹。红色面板为障碍物，绿色方框为返航区。位置在 100 Hz 采样点之间线性插值，速度由相邻位置差分估算。飞行器外观、尺寸和旋翼运动仅作示意，记录中没有姿态数据。"
+            >
+              This replay reads recorded Simulink positions. Blue shows the flight, white dashes the
+              optional nominal plan, red panels the obstacles and a green box the return region. Positions
+              interpolate linearly between 100 Hz samples. Speed is a finite-difference estimate. The
+              vehicle, scale and rotor motion are illustrative. The log contains no attitude measurements.
+            </p>
+            <div id="jumps"></div>
+          </div>
+        </section>
+      </div>
+      <section class="results" aria-label="Key results" data-label="主要结果">
+        <dl>
+          <div>
+            <dt><i data-icon="timer"></i><span data-zh="稳定返航时间">Stable return time</span></dt>
+            <dd>6.90 <small>s</small></dd>
+          </div>
+          <div>
+            <dt><i data-icon="target"></i><span data-zh="依次通过检查点">Checkpoints in order</span></dt>
+            <dd>5 <small>/</small> 5</dd>
+          </div>
+          <div>
+            <dt>
+              <i data-icon="measure"></i><span data-zh="门框最小间隙下界">Minimum frame clearance¹</span>
+            </dt>
+            <dd>38.16 <small>mm</small></dd>
+          </div>
+          <div>
+            <dt><i data-icon="wave"></i><span data-zh="仿真记录采样率">Simulation sample rate</span></dt>
+            <dd>100 <small>Hz</small></dd>
+          </div>
+        </dl>
+        <p class="note" data-zh="间隙为仿真质点轨迹与理想薄门框之间的距离下界，未计入机身和旋翼尺寸。">
+          ¹ Lower bound for the simulated point mass against the thin course frames. It excludes the
+          airframe and rotors.
+        </p>
+      </section>
+      <noscript
+        >Enable JavaScript for the flight replay and interactive figures.
+        <a href="brief-en.pdf">Read the technical brief</a>.</noscript
+      >
+      <section id="methodology" class="section">
+        <p class="label" data-zh="技术方法">Methodology</p>
+        <h2 data-zh="从路径搜索到受控飞行。">From path planning to controlled flight.</h2>
+        <div class="method layout">
+          <div id="steps"></div>
+          <div class="graphic">
+            <h3 id="method-title"></h3>
+            <div id="method-options" class="options"></div>
+            <div id="method-plot" class="plot"></div>
+            <p class="note" id="method-caption"></p>
+          </div>
+        </div>
+      </section>
+      <section id="experiments" class="section">
+        <p class="label" data-zh="实验结果">Experiments</p>
+        <h2 data-zh="从增益整定到稳定返航。">From missed gates to a stable return.</h2>
+        <p
+          class="lede"
+          data-zh="原始控制器漏过了所有检查点。调整增益后，飞行器能穿过五道门，但仍会飞出返航区。随后我固定增益，逐步优化位置指令。"
+        >
+          The original controller missed every opening. Tuning the gains got the quadrotor through all five,
+          but it still left the return region. I kept those gains fixed and refined the position commands.
+        </p>
+        <div class="options tabs" id="experiments-options"></div>
+        <div class="experiment layout">
+          <div class="graphic">
+            <h3 id="experiment-title"></h3>
+            <div id="experiment-legend" class="options"></div>
+            <div id="experiment-plot" class="plot"></div>
+            <p id="experiment-caption" class="note"></p>
+          </div>
+          <div id="comparison"></div>
+        </div>
+      </section>
+      <section id="failure" class="section">
+        <p class="label" data-zh="失效分析 · 末段制动">Failure analysis · Terminal braking</p>
+        <h2 data-zh="为什么 6.48 秒还不够好？">Why 6.48 seconds was not good enough.</h2>
+        <p
+          class="lede"
+          data-zh="第 4 次试验在 6.48 秒首次进入返航区，仅 0.06 秒后就从 x 轴负方向越界。第 3 次试验晚了 0.42 秒进入，却一直留在区域内，直到仿真在 30 秒结束。"
+        >
+          Trial 4 entered at 6.48 s. Just 0.06 s later, it crossed the negative x boundary on the far side.
+          Trial 3 entered at 6.90 s and stayed inside through the end of the 30 s simulation.
+        </p>
+        <div class="rule">
+          <span data-zh="通过第 2 道方门后，须同时满足">After Gate 2, all three conditions must hold</span
+          ><code>|x| &lt; 0.10 m</code><code>|y| &lt; 0.10 m</code><code>0 &lt; z &lt; 0.10 m</code>
+        </div>
+        <div class="graphic terminal">
+          <div class="split">
+            <h3 data-zh="同步回放末段进近">Synchronised terminal approach</h3>
+            <div id="terminal-options" class="options"></div>
+          </div>
+          <div class="duo">
+            <div>
+              <div id="terminal-legend" class="options"></div>
+              <div class="plot" id="terminal-plot"></div>
+            </div>
+            <div>
+              <p class="zoom-title" data-zh="返航区 · 俯视放大图">Return region · Enlarged top view</p>
+              <div class="plot" id="zoom-plot"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="ib" id="sync" aria-label="Play comparison"><i data-icon="play"></i></button>
+            <input
+              type="range"
+              min="630"
+              max="820"
+              value="654"
+              step="1"
+              id="compare-time"
+              aria-label="Terminal approach time"
+              data-label="末段时间"
+            />
+            <output for="compare-time" id="compare-clock" aria-live="off">6.54 s</output>
+          </div>
+          <div class="split data-readout"><span id="read4"></span><span id="read3"></span></div>
+          <div id="events" class="options"></div>
+        </div>
+        <p
+          class="note zoom-note"
+          data-zh="两幅图同步显示 6.30–8.20 秒的记录，以 0.25 倍速播放。箭头表示位置超出当前图示范围。绿色区域表示相应坐标的范围，是否进入取决于全部三个坐标。"
+        >
+          Both views replay 6.30–8.20 s at 0.25×. Arrows mark values beyond the plotted range. Green shading
+          shows the limits in each view. The status uses all three coordinates.
+        </p>
+        <p
+          class="reason"
+          data-zh="仅以首次进入时间评分，会把高速穿过返航区的飞行也视为完成。我在筛选中加入了持续停留和末段稳定性检查。最终 23 次试验中仅两次通过，分别为 6.94 秒和 6.90 秒。我选了更快的第 3 次，其返航后连续 2,311 个样本均在区域内。"
+        >
+          First entry alone rewarded flying straight through the box. I added checks for continuous
+          occupancy and settling. Two of the 23 final trials passed, at 6.94 s and 6.90 s. I chose the
+          faster one, Trial 3. All 2,311 samples from entry onward were inside.
+        </p>
+      </section>
+      <section class="section bio" id="contributions">
+        <div>
+          <p class="label" data-zh="个人工程项目">Individual engineering project</p>
+          <h2 data-zh="我实现了什么。">What I implemented.</h2>
+          <p class="byline">
+            Boyang Wan<br /><span data-zh="香港大学">The University of Hong Kong</span><br /><span
+              data-zh="IDAT7213 — 无人机设计、导航与控制"
+              >IDAT7213 — UAV Design, Navigation and Control</span
+            >
+          </p>
+        </div>
+        <div class="text">
+          <p
+            data-zh="我编写了方向选择、A* 路径搜索、带约束的样条平滑和三维轨迹生成程序，并把位置指令接入课程提供的 Simulink 模型。"
+          >
+            I implemented direction selection, A* search, constrained spline fitting and timed 3D reference
+            generation. I connected the position commands to the course Simulink model.
+          </p>
+          <p
+            data-zh="我设计了水平与垂直增益试验，利用仿真响应迭代修正指令，并编写了独立的飞行记录检查程序，用于核验穿越、间隙与返航稳定性。"
+          >
+            I ran the horizontal and vertical gain sweeps, used simulated tracking errors to refine commands
+            and wrote independent log checks for crossings, clearance and return stability.
+          </p>
+          <p class="note" data-zh="四旋翼动力学模型和受保护的子系统由课程提供，并保持原样。">
+            The course supplied the quadrotor dynamics model and protected subsystem. Both remained
+            unchanged.
+          </p>
+        </div>
+      </section>
+      <section class="section summary" id="summary">
+        <p class="label" data-zh="技术摘要">Technical summary</p>
+        <div class="split">
+          <h2 data-zh="实验范围与局限。">Scope and limitations.</h2>
+          <a class="button secondary" download id="brief" href="brief-en.pdf"
+            ><i data-icon="download"></i><span data-zh="技术简报 PDF">Technical brief PDF</span></a
+          >
+        </div>
+        <dl>
+          <div>
+            <dt data-zh="环境与实验设置">Environment and setup</dt>
+            <dd
+              data-zh="Windows，MATLAB R2024b，Simulink，ode4 固定步长 0.01 秒。单一赛道，每次仿真 30 秒，共记录 3,001 个位置样本。"
+            >
+              Windows, MATLAB R2024b and Simulink with fixed-step ode4 at 0.01 s. One course, 30 s per run
+              and 3,001 logged positions.
+            </dd>
+          </div>
+          <div>
+            <dt data-zh="规划与控制">Planning and control</dt>
+            <dd
+              data-zh="动态规划、八邻域 A*、约束三次 B 样条、基于曲率的速度规划、位置反馈增益整定与加权最小二乘指令修正。"
+            >
+              Dynamic programming, eight-neighbour A*, a constrained cubic B-spline, curvature-based speed
+              planning, position gain tuning and weighted least-squares command updates.
+            </dd>
+          </div>
+          <div>
+            <dt data-zh="筛选标准与结果">Selection and outcome</dt>
+            <dd
+              data-zh="每道门按顺序仅穿越一次，全程无接触且高度非负。6.90 秒进入后持续停留。最后 5 秒的位置模长峰值为 0.332 mm，差分速度峰值为 0.314 mm/s，分别低于 1 mm 和 1 mm/s 的阈值。"
+            >
+              Five single passes in order, positive clearance and nonnegative altitude. The run held from
+              6.90 s. In the last 5 s, peak position error was 0.332 mm and peak speed was 0.314 mm/s, below
+              the 1 mm and 1 mm/s limits.
+            </dd>
+          </div>
+          <div>
+            <dt data-zh="适用范围">Limits of the evidence</dt>
+            <dd
+              data-zh="仅做了仿真，未进行实机试飞。间隙核验采用质点、无厚度门框和面板，采样点之间按直线连接。38.16 mm 的下界无法证明真实飞行器能安全通过。"
+            >
+              Simulation only. No physical UAV was flown. Clearance assumes a point mass, thin frames and
+              panels, and straight segments between samples. The 38.16 mm bound cannot establish clearance
+              for a real airframe.
+            </dd>
+          </div>
+          <div>
+            <dt data-zh="后续工作">Next experiments</dt>
+            <dd
+              data-zh="可将机身和旋翼尺寸纳入碰撞检测，改变初始条件，加入风扰、传感器噪声和执行器限制后重复测试。"
+            >
+              Model the airframe and rotor envelope, vary initial conditions and repeat the trials with
+              disturbances, sensor noise and actuator limits.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer class="shell">
+      <span>Boyang Wan · <span data-zh="四旋翼运动规划">Quadrotor Motion Planning</span></span
+      ><a href="#overview"><span data-zh="返回顶部">Back to top</span> ↑</a>
+    </footer>
+  </body>
+</html>
