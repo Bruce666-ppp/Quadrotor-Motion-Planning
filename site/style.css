@@ -342,12 +342,6 @@ h1:lang(zh-CN) .accent {
   flex-wrap: wrap;
   align-items: center;
 }
-.fine {
-  text-wrap: balance;
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin-top: 1.05rem;
-}
 .selection {
   margin-top: 1.1rem;
   font-size: 0.92rem;
@@ -980,10 +974,6 @@ code {
 #events button {
   font: 500 0.8rem/1.5 var(--mono);
 }
-.byline {
-  margin-top: 1.6rem;
-  color: var(--muted);
-}
 .text p + p {
   margin-top: 1rem;
 }
@@ -1035,9 +1025,6 @@ footer {
   }
   .actions .button {
     padding-inline: clamp(0.6rem, 10cqw - 1.92rem, 0.8rem);
-  }
-  .fine {
-    font-size: 0.79rem;
   }
   .controls {
     gap: 4px;
@@ -1187,10 +1174,6 @@ footer {
     padding-inline: 0.28rem;
     min-height: 2.85rem;
   }
-  .fine {
-    font-size: 0.71rem;
-    margin-top: 0.75rem;
-  }
   .selection {
     font-size: 0.82rem;
     margin-top: 0.85rem;
@@ -1330,10 +1313,6 @@ footer {
     font-size: 0.74rem;
     padding: 9px 3px;
   }
-  .byline {
-    margin-top: 1rem;
-    font-size: 0.88rem;
-  }
   footer {
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -1341,15 +1320,6 @@ footer {
   }
 }
 @media (max-width: 27rem) {
-  .fine:lang(en) {
-    font-size: 0.79rem;
-  }
-  .fine:lang(en) .separator {
-    display: none;
-  }
-  .fine:lang(en) .university {
-    display: block;
-  }
   .stage {
     aspect-ratio: 1.16;
   }
@@ -1364,9 +1334,6 @@ footer {
   .actions .button {
     font-size: 0.75rem;
     padding-inline: 0.22rem;
-  }
-  .fine {
-    font-size: 0.69rem;
   }
   .hud small {
     font-size: 0.58rem;
@@ -1547,9 +1514,6 @@ footer {
   }
   .controls {
     gap: 3px;
-  }
-  .fine {
-    font-size: 0.68rem;
   }
   .hud {
     padding-inline: 0.85rem;

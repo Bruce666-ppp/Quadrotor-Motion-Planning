@@ -1,9 +1,5 @@
 # Quadrotor Motion Planning
 
-**Boyang Wan** · Individual project · The University of Hong Kong
-
-IDAT7213 · UAV Design, Navigation and Control
-
 **[Open the interactive 3D flight replay ↗](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/)** &nbsp;·&nbsp; [Compare the two returns](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/#failure) &nbsp;·&nbsp; [English brief](site/brief-en.pdf) &nbsp;·&nbsp; [中文简报](site/brief-zh.pdf)
 
 [![The interactive flight replay showing the five checkpoints, simulated trajectory, obstacles and return region](docs/flight-replay.png)](https://bruce666-ppp.github.io/Quadrotor-Motion-Planning/)
@@ -41,7 +37,7 @@ After the last gate, a sample counts as inside when `abs(x) < 0.10 m`, `abs(y) <
 - **Experimental validation** — I wrote independent checks for ordered crossings, frame and panel clearance, continuous occupancy of the return region and end-of-run settling.
 - **Interactive visualisation** — I built the 3D replay and experiment charts, then aligned Trials 3 and 4 on a common timeline so their terminal approaches can be inspected frame by frame.
 
-The course supplied the Simulink dynamics model and protected subsystem. Both remained unchanged. This repository contains the portfolio, processed visualisation data, original public summaries and tests. The coursework submission, protected models, MATLAB solution, learned commands and raw CSV files are excluded.
+The simulation used the supplied Simulink dynamics model and protected subsystem without modification. This repository contains the portfolio, processed visualisation data, original public summaries and tests. The protected models, MATLAB implementation, learned commands and raw CSV files are excluded.
 
 ## Technical methodology
 

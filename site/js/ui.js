@@ -57,7 +57,7 @@
   document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
   function translate() {
     document.documentElement.lang = t('en', 'zh-CN');
-    document.title = t('Quadrotor Motion Planning', '四旋翼运动规划') + ' · Boyang Wan';
+    document.title = t('Quadrotor Motion Planning', '四旋翼运动规划');
     document.querySelectorAll('[data-zh]').forEach((el) => {
       el.dataset.en ??= el.textContent;
       el.textContent = t(el.dataset.en, el.dataset.zh);

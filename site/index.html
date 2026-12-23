@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0c1016" />
-    <title>Quadrotor Motion Planning · Boyang Wan</title>
+    <title>Quadrotor Motion Planning</title>
     <meta
       name="description"
-      content="Boyang Wan’s individual UAV motion planning project at The University of Hong Kong. Explore the five-checkpoint Simulink replay, planning algorithms and evidence for a 6.90 s sustained return."
+      content="An independent engineering project on quadrotor motion planning, control simulation and interactive 3D visualisation. Explore the five-checkpoint Simulink replay, planning algorithms and evidence for a 6.90 s sustained return."
     />
     <link rel="icon" href="quad.svg" />
 
@@ -81,10 +81,6 @@
               ><span data-zh="探索技术方法">Explore methodology</span><i data-icon="right"></i
             ></a>
           </div>
-          <p class="fine">
-            Boyang Wan · <span data-zh="个人项目">Individual Project</span><span class="separator"> · </span
-            ><span class="university" data-zh="香港大学">The University of Hong Kong</span>
-          </p>
           <a class="selection" href="#failure"
             ><i data-icon="check"></i
             ><span data-zh="选定试验 · 第 3 次（共 23 次）">Selected run · Trial 3 of 23</span
@@ -355,21 +351,15 @@
       </section>
       <section class="section bio" id="contributions">
         <div>
-          <p class="label" data-zh="个人工程项目">Individual engineering project</p>
+          <p class="label" data-zh="工程实现">Engineering implementation</p>
           <h2 data-zh="我实现了什么。">What I implemented.</h2>
-          <p class="byline">
-            Boyang Wan<br /><span data-zh="香港大学">The University of Hong Kong</span><br /><span
-              data-zh="IDAT7213 — 无人机设计、导航与控制"
-              >IDAT7213 — UAV Design, Navigation and Control</span
-            >
-          </p>
         </div>
         <div class="text">
           <p
-            data-zh="我编写了方向选择、A* 路径搜索、带约束的样条平滑和三维轨迹生成程序，并把位置指令接入课程提供的 Simulink 模型。"
+            data-zh="我编写了方向选择、A* 路径搜索、带约束的样条平滑和三维轨迹生成程序，并把位置指令接入既有的 Simulink 模型。"
           >
             I implemented direction selection, A* search, constrained spline fitting and timed 3D reference
-            generation. I connected the position commands to the course Simulink model.
+            generation. I connected the position commands to the existing Simulink model.
           </p>
           <p
             data-zh="我设计了水平与垂直增益试验，利用仿真响应迭代修正指令，并编写了独立的飞行记录检查程序，用于核验穿越、间隙与返航稳定性。"
@@ -383,9 +373,9 @@
             I built the interactive 3D replay from 100 Hz position logs and synchronised two simulated
             returns so viewers can compare them frame by frame.
           </p>
-          <p class="note" data-zh="四旋翼动力学模型和受保护的子系统由课程提供，并保持原样。">
-            The course supplied the quadrotor dynamics model and protected subsystem. Both remained
-            unchanged.
+          <p class="note" data-zh="仿真沿用了已有的四旋翼动力学模型和受保护的子系统，未对两者做任何修改。">
+            The simulation used the supplied quadrotor dynamics model and protected subsystem without
+            modification.
           </p>
         </div>
       </section>
@@ -449,7 +439,7 @@
       </section>
     </main>
     <footer class="shell">
-      <span>Boyang Wan · <span data-zh="四旋翼运动规划">Quadrotor Motion Planning</span></span
+      <span data-zh="四旋翼运动规划">Quadrotor Motion Planning</span
       ><a href="#overview"><span data-zh="返回顶部">Back to top</span> ↑</a>
     </footer>
   </body>
